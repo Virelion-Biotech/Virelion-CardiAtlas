@@ -20,8 +20,7 @@
     "evidence_ids",
     "version",
     "schema_version",
-    "product_schema_version",
-    "delivery_platform_ids"
+    "product_schema_version"
   ],
   "properties": {
     "id": {
