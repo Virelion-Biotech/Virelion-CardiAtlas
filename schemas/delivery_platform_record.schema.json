@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://virelion-biotech.github.io/Virelion-CardiAtlas/schemas/delivery_platform_record.schema.json",
+  "title": "CardiAtlas Delivery Platform Record",
+  "type": "object",
+  "required": [
+    "id",
+    "record_type",
+    "name"
+  ],
+  "properties": {
+    "associated_programs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "curation_status": {
+      "enum": [
+        "unreviewed",
+        "company_reported",
+        "source_checked",
+        "expert_reviewed"
+      ]
+    },
+    "delivery_routes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "string"
+    },
+    "distribution_characterization": {
+      "type": "object"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "id": {
+      "type": "string"
+    },
+    "imaging_guidance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "manufacturing_and_reprocessing": {
+      "type": "object"
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "name": {
+      "type": "string"
+    },
+    "payload_compatibility": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "platform_class": {
+      "enum": [
+        "catheter_based",
+        "intracoronary",
+        "surgical",
+        "injectable_biomaterial",
+        "vascular_bioprinting",
+        "other"
+      ]
+    },
+    "procedural_risks_and_complications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "record_type": {
+      "const": "delivery_platform"
+    },
+    "regulatory_events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "retention_characterization": {
+      "type": "object"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target_cell_populations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "target_tissues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

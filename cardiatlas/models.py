@@ -190,7 +190,45 @@ class TherapeuticEvidenceRecord(AtlasRecord):
             if label in {"lvef", "ejection fraction", "ki67", "scar size", "fibrosis"} and positive_claim and not negative_context:
                 raise ValueError("surrogate endpoint cannot alone be labelled as proof of regeneration")
 
+
+@dataclass(slots=True)
+class DeliveryPlatformRecord(AtlasRecord):
+    """Reusable device/procedure platform, independent of any therapeutic payload."""
+    record_type: str = field(default="delivery_platform", init=False)
+    platform_class: Literal[
+        "catheter_based", "intracoronary", "surgical", "injectable_biomaterial",
+        "vascular_bioprinting", "other"
+    ] = "other"
+    components: list[dict[str, Any]] = field(default_factory=list)
+    delivery_routes: list[str] = field(default_factory=list)
+    target_tissues: list[str] = field(default_factory=list)
+    target_cell_populations: list[str] = field(default_factory=list)
+    imaging_guidance: list[str] = field(default_factory=list)
+    distribution_characterization: dict[str, Any] = field(default_factory=dict)
+    retention_characterization: dict[str, Any] = field(default_factory=dict)
+    procedural_risks_and_complications: list[str] = field(default_factory=list)
+    payload_compatibility: list[dict[str, Any]] = field(default_factory=list)
+    manufacturing_and_reprocessing: dict[str, Any] = field(default_factory=dict)
+    regulatory_events: list[dict[str, Any]] = field(default_factory=list)
+    associated_programs: list[dict[str, Any]] = field(default_factory=list)
+    evidence_ids: list[str] = field(default_factory=list)
+    curation_status: Literal[
+        "unreviewed", "company_reported", "source_checked", "expert_reviewed"
+    ] = "unreviewed"
+    limitations: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if len(set(self.evidence_ids)) != len(self.evidence_ids):
+            raise ValueError("delivery platform evidence_ids must be unique")
+        if len(set(self.delivery_routes)) != len(self.delivery_routes):
+            raise ValueError("delivery routes must be unique")
+        if any(not isinstance(item, dict) for item in (
+            self.components + self.payload_compatibility + self.regulatory_events
+            + self.associated_programs
+        )):
+            raise ValueError("delivery platform component and linkage entries must be objects")
+
 if TYPE_CHECKING:
     from .therapeutic_products import TherapeuticProductRecord
 
-Record = Union[EvidenceRecord, MarkerRecord, PhenotypeRecord, CellStateRecord, DatasetRecord, StudyRecord, SampleRecord, InterventionRecord, TherapeuticEvidenceRecord, "TherapeuticProductRecord"]
+Record = Union[EvidenceRecord, MarkerRecord, PhenotypeRecord, CellStateRecord, DatasetRecord, StudyRecord, SampleRecord, InterventionRecord, TherapeuticEvidenceRecord, DeliveryPlatformRecord, "TherapeuticProductRecord"]

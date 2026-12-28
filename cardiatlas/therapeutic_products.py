@@ -20,6 +20,22 @@ RegulatoryStatus = Literal[
     "preclinical", "clinical_trial", "scientific_advice", "classification",
     "application_submitted", "authorized", "withdrawn", "unknown",
 ]
+MarketRegulatoryStatus = Literal[
+    "not_started", "regulatory_consultation", "submission_preparation",
+    "application_submitted", "under_review", "authorized", "rejected",
+    "withdrawn", "unknown",
+]
+ReimbursementStatus = Literal[
+    "not_assessed", "evidence_preparation", "application_submitted",
+    "under_review", "reimbursed", "not_reimbursed", "unknown",
+]
+CommercialStatus = Literal[
+    "not_available", "planned", "launched", "suspended", "discontinued", "unknown",
+]
+PostMarketEvidenceStatus = Literal[
+    "not_planned", "planned", "study_in_preparation", "enrolling", "ongoing",
+    "completed", "not_reported", "unknown",
+]
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +91,35 @@ class ProductRegulatoryRecord:
             raise ValueError("regulatory evidence_ids must be unique")
 
 
+
+@dataclass(frozen=True, slots=True)
+class ProductMarketAccessRecord:
+    """Jurisdiction-specific commercialization milestones, not clinical efficacy."""
+    jurisdiction: str
+    regulatory_status: MarketRegulatoryStatus = "unknown"
+    reimbursement_status: ReimbursementStatus = "unknown"
+    commercial_status: CommercialStatus = "unknown"
+    post_market_evidence_status: PostMarketEvidenceStatus = "unknown"
+    authority: str | None = None
+    as_of_date: str | None = None
+    evidence_ids: list[str] = field(default_factory=list)
+    scope_note: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.jurisdiction.strip():
+            raise ValueError("market access record requires a jurisdiction")
+        if self.regulatory_status not in MarketRegulatoryStatus.__args__:
+            raise ValueError(f"unsupported market regulatory status: {self.regulatory_status!r}")
+        if self.reimbursement_status not in ReimbursementStatus.__args__:
+            raise ValueError(f"unsupported reimbursement status: {self.reimbursement_status!r}")
+        if self.commercial_status not in CommercialStatus.__args__:
+            raise ValueError(f"unsupported commercial status: {self.commercial_status!r}")
+        if self.post_market_evidence_status not in PostMarketEvidenceStatus.__args__:
+            raise ValueError(f"unsupported post-market evidence status: {self.post_market_evidence_status!r}")
+        if len(set(self.evidence_ids)) != len(self.evidence_ids):
+            raise ValueError("market access evidence_ids must be unique")
+
+
 @dataclass(slots=True)
 class TherapeuticProductRecord(AtlasRecord):
     """Versionable first-class Atlas record; efficacy claims remain evidence-linked."""
@@ -91,6 +136,8 @@ class TherapeuticProductRecord(AtlasRecord):
     release_criteria: dict[str, Any] = field(default_factory=dict)
     stability: dict[str, Any] = field(default_factory=dict)
     regulatory_records: list[ProductRegulatoryRecord] = field(default_factory=list)
+    market_access_records: list[ProductMarketAccessRecord] = field(default_factory=list)
+    delivery_platform_ids: list[str] = field(default_factory=list)
     evidence_ids: list[str] = field(default_factory=list)
     version: int = 1
     supersedes: str | None = None
@@ -106,6 +153,13 @@ class TherapeuticProductRecord(AtlasRecord):
             raise ValueError("unsupported therapeutic product schema version")
         if len(set(self.evidence_ids)) != len(self.evidence_ids):
             raise ValueError("product evidence_ids must be unique")
+        if len(set(self.delivery_platform_ids)) != len(self.delivery_platform_ids):
+            raise ValueError("product delivery_platform_ids must be unique")
+        if len({(r.jurisdiction, r.authority) for r in self.market_access_records}) != len(self.market_access_records):
+            raise ValueError("duplicate market access record for the same jurisdiction and authority")
+        for market in self.market_access_records:
+            if not set(market.evidence_ids) <= set(self.evidence_ids):
+                raise ValueError("market access evidence_ids must be linked from the product")
         if len({(r.jurisdiction, r.authority, r.procedure_or_trial_id) for r in self.regulatory_records}) != len(self.regulatory_records):
             raise ValueError("duplicate regulatory record for the same procedure")
 
@@ -114,6 +168,7 @@ class TherapeuticProductRecord(AtlasRecord):
         payload["evidence_ids"] = list(self.evidence_ids)
         payload["potency_assays"] = [asdict(x) for x in self.potency_assays]
         payload["regulatory_records"] = [asdict(x) for x in self.regulatory_records]
+        payload["market_access_records"] = [asdict(x) for x in self.market_access_records]
         payload["limitations"] = list(self.limitations)
         return payload
 
@@ -130,6 +185,10 @@ class TherapeuticProductRecord(AtlasRecord):
         raw["regulatory_records"] = [
             item if isinstance(item, ProductRegulatoryRecord) else ProductRegulatoryRecord(**item)
             for item in raw.get("regulatory_records", [])
+        ]
+        raw["market_access_records"] = [
+            item if isinstance(item, ProductMarketAccessRecord) else ProductMarketAccessRecord(**item)
+            for item in raw.get("market_access_records", [])
         ]
         allowed = {item.name for item in fields(cls) if item.init}
         unknown = set(raw) - allowed

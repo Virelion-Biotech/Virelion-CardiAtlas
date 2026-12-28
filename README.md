@@ -25,7 +25,7 @@ The baseline audit predates the claim-persistence, retrieval and GSE132880 chang
 
 ## What it contains
 
-- Typed records for studies, datasets, samples, markers, phenotypes, interventions, evidence, and claims.
+- Typed records for studies, datasets, samples, markers, phenotypes, interventions, delivery platforms, therapeutic products, therapeutic evidence, and claims.
 - Controlled cardiac terminology and identifier/label normalization.
 - Evidence-linked relationships and contradiction-aware claims.
 - Study/sample metadata ingestion and quality checks.
@@ -100,6 +100,27 @@ The server implements `GET /health`, search/context, partial-match retrieval, re
 adapter shape; optional request-local `records` are overlaid without changing
 the persistent store. See `docs/HEARTTWIN_INTEGRATION.md` for the exact
 request/response contract.
+
+## Delivery platforms and market-access milestones
+
+Delivery hardware/procedure systems are represented as first-class `delivery_platform`
+records, separate from the therapeutic payload or product. Products may link to
+platform IDs through `delivery_platform_ids`. A platform record can retain routes,
+target tissues/cell populations, imaging guidance, measured or unmeasured
+distribution/retention, reported complications, payload-specific compatibility,
+manufacturing/reprocessing and regulatory events.
+
+Products may also carry jurisdiction-specific `market_access_records`. Regulatory
+consultation/submission/authorization, reimbursement, commercial availability and
+post-market evidence are distinct status axes. The schema does not infer
+authorization from submission preparation, reimbursement from a comparator price,
+or efficacy from company-reported milestones.
+
+The 2026-12-22 BioCardia/Baylor item is entered as company-reported, preclinical
+delivery-platform intelligence. The payload, spatial distribution, myocardial
+retention, complication rates and therapeutic efficacy remain undisclosed or
+unreported in that announcement. See
+[`docs/delivery-platforms.md`](docs/delivery-platforms.md).
 
 ## Release lifecycle
 

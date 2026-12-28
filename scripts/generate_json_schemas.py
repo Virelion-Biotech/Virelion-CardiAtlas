@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from cardiatlas import models  # noqa: E402
 from cardiatlas.therapeutic_products import (  # noqa: E402
-    ManufacturingProfile, PotencyAssay, ProductRegulatoryRecord, TherapeuticProductRecord,
+    ManufacturingProfile, PotencyAssay, ProductRegulatoryRecord, ProductMarketAccessRecord, TherapeuticProductRecord,
 )
 
 REPO = "https://virelion-biotech.github.io/Virelion-CardiAtlas/schemas"
@@ -45,6 +45,7 @@ _MODEL_FOR_STEM = {
     "intervention_record": models.InterventionRecord,
     "therapeutic_product_record": TherapeuticProductRecord,
     "therapeutic_evidence_record": models.TherapeuticEvidenceRecord,
+    "delivery_platform_record": models.DeliveryPlatformRecord,
 }
 
 _TITLE_FOR_STEM = {
@@ -58,6 +59,7 @@ _TITLE_FOR_STEM = {
     "intervention_record": "CardiAtlas Intervention Record",
     "therapeutic_product_record": "CardiAtlas Therapeutic Product Evidence Record",
     "therapeutic_evidence_record": "CardiAtlas Therapeutic Intervention Evidence Record",
+    "delivery_platform_record": "CardiAtlas Delivery Platform Record",
 }
 
 
@@ -172,6 +174,7 @@ def validate_therapeutic_product_schema(schema: dict[str, typing.Any]) -> list[s
         "manufacturing": ManufacturingProfile,
         "potency_assays.items": PotencyAssay,
         "regulatory_records.items": ProductRegulatoryRecord,
+        "market_access_records.items": ProductMarketAccessRecord,
     }
     for path, cls in nested.items():
         node: typing.Any = schema.get("properties", {})
@@ -190,6 +193,10 @@ def validate_therapeutic_product_schema(schema: dict[str, typing.Any]) -> list[s
         "manufacturing.autologous_or_allogeneic": typing.get_type_hints(ManufacturingProfile)["autologous_or_allogeneic"],
         "potency_assays.items.status": typing.get_type_hints(PotencyAssay)["status"],
         "regulatory_records.items.status": typing.get_type_hints(ProductRegulatoryRecord)["status"],
+        "market_access_records.items.regulatory_status": typing.get_type_hints(ProductMarketAccessRecord)["regulatory_status"],
+        "market_access_records.items.reimbursement_status": typing.get_type_hints(ProductMarketAccessRecord)["reimbursement_status"],
+        "market_access_records.items.commercial_status": typing.get_type_hints(ProductMarketAccessRecord)["commercial_status"],
+        "market_access_records.items.post_market_evidence_status": typing.get_type_hints(ProductMarketAccessRecord)["post_market_evidence_status"],
     }
     for path, annotation in literal_fields.items():
         node: typing.Any = schema
