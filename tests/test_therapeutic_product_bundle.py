@@ -15,7 +15,7 @@ def test_curated_therapeutic_product_bundle_is_loadable_and_provenanced():
         "product-protheracytes",
         "product-sgt501",
     }
-    assert len(evidence) == 8
+    assert len(evidence) == 10
     for product in products:
         assert product.evidence_ids
         assert set(product.evidence_ids) <= set(evidence)
