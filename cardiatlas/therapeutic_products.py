@@ -108,6 +108,14 @@ class ProductMarketAccessRecord:
     def __post_init__(self) -> None:
         if not self.jurisdiction.strip():
             raise ValueError("market access record requires a jurisdiction")
+        if self.regulatory_status not in MarketRegulatoryStatus.__args__:
+            raise ValueError(f"unsupported market regulatory status: {self.regulatory_status!r}")
+        if self.reimbursement_status not in ReimbursementStatus.__args__:
+            raise ValueError(f"unsupported reimbursement status: {self.reimbursement_status!r}")
+        if self.commercial_status not in CommercialStatus.__args__:
+            raise ValueError(f"unsupported commercial status: {self.commercial_status!r}")
+        if self.post_market_evidence_status not in PostMarketEvidenceStatus.__args__:
+            raise ValueError(f"unsupported post-market evidence status: {self.post_market_evidence_status!r}")
         if len(set(self.evidence_ids)) != len(self.evidence_ids):
             raise ValueError("market access evidence_ids must be unique")
 
