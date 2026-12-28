@@ -13,6 +13,7 @@ RECORD_TYPES = (
     "intervention",
     "therapeutic_product",
     "therapeutic_evidence",
+    "delivery_platform",
 )
 
 ID_NAMESPACES = {
@@ -26,6 +27,7 @@ ID_NAMESPACES = {
     "intervention": "intervention",
     "therapeutic_product": "therapeutic-product",
     "therapeutic_evidence": "therapeutic-evidence",
+    "delivery_platform": "delivery-platform",
 }
 
 RELATION_TYPES = (
